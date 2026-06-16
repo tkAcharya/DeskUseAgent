@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SurfComparify — Sequence Diagram</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #f5f5f5;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      min-height: 100vh;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+    p.sub {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.10);
+      padding: 24px;
+      max-width: 1140px;
+      width: 100%;
+      overflow-x: auto;
+    }
+    svg {
+      display: block;
+      min-width: 1100px;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+      font-size: 12px;
+      color: #555;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>SurfComparify — Full Request Sequence</h1>
+  <p class="sub">Playwright + Chrome DevTools Protocol integration on top of llm_gatewayV9 &amp; S9SharedCode</p>
+
+  <div class="card">
+    <svg viewBox="0 0 1100 1380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+      <title>SurfComparify Sequence Diagram</title>
+      <desc>Full request lifecycle from user query through orchestrator, browser cascade, CDP, LLM gateway, and back to result</desc>
+
+      <!-- ── Lifeline headers ── -->
+      <rect x="30" y="20" width="100" height="44" rx="6" fill="#4F81C7"/>
+      <text x="80" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">User /</text>
+      <text x="80" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">run.py</text>
+
+      <rect x="165" y="20" width="110" height="44" rx="6" fill="#5BAD72"/>
+      <text x="220" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">Executor</text>
+      <text x="220" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">(flow.py)</text>
+
+      <rect x="310" y="20" width="110" height="44" rx="6" fill="#E07B39"/>
+      <text x="365" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">Browser</text>
+      <text x="365" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">Skill</text>
+
+      <rect x="455" y="20" width="110" height="44" rx="6" fill="#9B59B6"/>
+      <text x="510" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">CDP</text>
+      <text x="510" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">Session</text>
+
+      <rect x="600" y="20" width="110" height="44" rx="6" fill="#C0392B"/>
+      <text x="655" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">Playwright</text>
+      <text x="655" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">(Chromium)</text>
+
+      <rect x="745" y="20" width="110" height="44" rx="6" fill="#2980B9"/>
+      <text x="800" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">LLM Gateway</text>
+      <text x="800" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">V9 (:8109)</text>
+
+      <rect x="890" y="20" width="110" height="44" rx="6" fill="#16A085"/>
+      <text x="945" y="37" text-anchor="middle" fill="white" font-weight="600" font-size="11">LLM Provider</text>
+      <text x="945" y="52" text-anchor="middle" fill="white" font-weight="600" font-size="11">(Gemini/Groq…)</text>
+
+      <!-- ── Lifelines ── -->
+      <line x1="80"  y1="64" x2="80"  y2="1360" stroke="#4F81C7" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="220" y1="64" x2="220" y2="1360" stroke="#5BAD72" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="365" y1="64" x2="365" y2="1360" stroke="#E07B39" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="510" y1="64" x2="510" y2="1360" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="655" y1="64" x2="655" y2="1360" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="800" y1="64" x2="800" y2="1360" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+      <line x1="945" y1="64" x2="945" y2="1360" stroke="#16A085" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.5"/>
+
+      <!-- SECTION: STARTUP -->
+      <rect x="30" y="80" width="1040" height="20" rx="3" fill="#f0f4ff"/>
+      <text x="550" y="94" text-anchor="middle" fill="#555" font-size="11" font-weight="600">STARTUP</text>
+
+      <line x1="80" y1="115" x2="790" y2="115" stroke="#4F81C7" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="430" y="110" text-anchor="middle" fill="#4F81C7" font-size="10">ensure_gateway() — start V9 if not up</text>
+      <line x1="790" y1="130" x2="90" y2="130" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-dblue)"/>
+      <text x="430" y="145" text-anchor="middle" fill="#2980B9" font-size="10">HTTP 200 /v1/routers → gateway ready</text>
+
+      <!-- SECTION: ORCHESTRATION -->
+      <rect x="30" y="160" width="1040" height="20" rx="3" fill="#f0fff4"/>
+      <text x="550" y="174" text-anchor="middle" fill="#555" font-size="11" font-weight="600">ORCHESTRATION — seed planner node</text>
+
+      <line x1="80" y1="195" x2="210" y2="195" stroke="#4F81C7" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="145" y="190" text-anchor="middle" fill="#555" font-size="10">query</text>
+
+      <line x1="220" y1="210" x2="790" y2="210" stroke="#5BAD72" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="505" y="205" text-anchor="middle" fill="#5BAD72" font-size="10">POST /v1/embed (memory.read — FAISS lookup)</text>
+      <line x1="790" y1="225" x2="230" y2="225" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="505" y="240" text-anchor="middle" fill="#2980B9" font-size="10">memory hits (descriptors)</text>
+
+      <line x1="220" y1="255" x2="790" y2="255" stroke="#5BAD72" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="505" y="250" text-anchor="middle" fill="#5BAD72" font-size="10">POST /v1/chat  agent=planner  auto_route=decision</text>
+
+      <line x1="800" y1="270" x2="935" y2="270" stroke="#2980B9" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+      <text x="867" y="265" text-anchor="middle" fill="#2980B9" font-size="10">classify tier (TINY/LARGE)</text>
+      <line x1="935" y1="282" x2="810" y2="282" stroke="#16A085" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="872" y="295" text-anchor="middle" fill="#16A085" font-size="10">tier = LARGE → Gemini</text>
+
+      <line x1="800" y1="308" x2="230" y2="308" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="505" y="303" text-anchor="middle" fill="#2980B9" font-size="10">NodeSpec list (browser node + successors)</text>
+
+      <!-- SECTION: BROWSER SKILL -->
+      <rect x="30" y="325" width="1040" height="20" rx="3" fill="#fff8f0"/>
+      <text x="550" y="339" text-anchor="middle" fill="#555" font-size="11" font-weight="600">BROWSER SKILL — Layer cascade</text>
+
+      <line x1="220" y1="360" x2="355" y2="360" stroke="#5BAD72" stroke-width="1.5" marker-end="url(#arr-orange)"/>
+      <text x="287" y="355" text-anchor="middle" fill="#555" font-size="10">run(NodeSpec)</text>
+
+      <!-- Layer 1 -->
+      <rect x="32" y="373" width="1036" height="16" rx="2" fill="#fef9e7"/>
+      <text x="550" y="385" text-anchor="middle" fill="#888" font-size="10" font-style="italic">Layer 1 — HTTP extract (no LLM)</text>
+
+      <line x1="365" y1="400" x2="645" y2="400" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="395" text-anchor="middle" fill="#E07B39" font-size="10">httpx.get(url)  trafilatura.extract()</text>
+      <line x1="645" y1="413" x2="375" y2="413" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="505" y="427" text-anchor="middle" fill="#C0392B" font-size="10">content  detect_gateway_block()</text>
+
+      <rect x="300" y="435" width="400" height="30" rx="4" fill="none" stroke="#aaa" stroke-dasharray="4,3"/>
+      <text x="500" y="446" text-anchor="middle" fill="#888" font-size="10">[content ≥ 200 chars AND goal is not interactive]</text>
+      <text x="500" y="460" text-anchor="middle" fill="#5BAD72" font-size="10">→ return AgentResult  (skip layers 2–3)</text>
+
+      <!-- Layer 2a -->
+      <rect x="32" y="475" width="1036" height="16" rx="2" fill="#fef9e7"/>
+      <text x="550" y="487" text-anchor="middle" fill="#888" font-size="10" font-style="italic">Layer 2a — deterministic selectors (only if metadata.selectors given)</text>
+
+      <line x1="365" y1="502" x2="645" y2="502" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="497" text-anchor="middle" fill="#E07B39" font-size="10">page.goto(url)  locator(sel).click/fill</text>
+      <line x1="645" y1="514" x2="375" y2="514" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="505" y="528" text-anchor="middle" fill="#C0392B" font-size="10">extracted content OR None → fall through</text>
+
+      <!-- Layer 2b -->
+      <rect x="32" y="540" width="1036" height="16" rx="2" fill="#fef9e7"/>
+      <text x="550" y="552" text-anchor="middle" fill="#888" font-size="10" font-style="italic">Layer 2b — A11yDriver (text-only, no screenshot)</text>
+
+      <line x1="365" y1="568" x2="645" y2="568" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="563" text-anchor="middle" fill="#E07B39" font-size="10">chromium.launch()  new_context()  page.goto()</text>
+
+      <line x1="655" y1="582" x2="500" y2="582" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr-purple)"/>
+      <text x="577" y="577" text-anchor="middle" fill="#C0392B" font-size="10">context.new_cdp_session(page)</text>
+
+      <line x1="510" y1="596" x2="645" y2="596" stroke="#9B59B6" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="577" y="591" text-anchor="middle" fill="#9B59B6" font-size="10">Network.enable()  Accessibility.enable()</text>
+      <line x1="645" y1="608" x2="520" y2="608" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-purple)"/>
+      <text x="582" y="622" text-anchor="middle" fill="#888" font-size="10">CDP ready (XHR tap active)</text>
+
+      <!-- per-turn loop -->
+      <rect x="32" y="632" width="1036" height="16" rx="2" fill="#f5eeff"/>
+      <text x="550" y="644" text-anchor="middle" fill="#888" font-size="10" font-style="italic">Per-turn loop (max 12 turns)</text>
+
+      <line x1="365" y1="660" x2="645" y2="660" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="655" text-anchor="middle" fill="#E07B39" font-size="10">page.evaluate(_ENUMERATE_JS)</text>
+      <line x1="645" y1="673" x2="375" y2="673" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="505" y="686" text-anchor="middle" fill="#888" font-size="10">PageSnapshot {elements, dpr, viewport}</text>
+
+      <line x1="365" y1="700" x2="500" y2="700" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-purple)"/>
+      <text x="432" y="695" text-anchor="middle" fill="#9B59B6" font-size="10">cdp.send(Accessibility.getFullAXTree)</text>
+      <line x1="500" y1="712" x2="375" y2="712" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="437" y="726" text-anchor="middle" fill="#888" font-size="10">AX nodes (shadow DOM, iframes)</text>
+
+      <line x1="365" y1="742" x2="790" y2="742" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="577" y="737" text-anchor="middle" fill="#E07B39" font-size="10">POST /v1/chat  legend + goal  schema=ACTION_SCHEMA</text>
+
+      <line x1="800" y1="755" x2="935" y2="755" stroke="#2980B9" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+      <text x="867" y="750" text-anchor="middle" fill="#2980B9" font-size="10">router picks Gemini</text>
+      <line x1="935" y1="768" x2="810" y2="768" stroke="#16A085" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="867" y="781" text-anchor="middle" fill="#16A085" font-size="10">{thinking, actions[]}</text>
+
+      <line x1="790" y1="793" x2="375" y2="793" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="577" y="788" text-anchor="middle" fill="#2980B9" font-size="10">parsed action dict</text>
+
+      <line x1="365" y1="808" x2="645" y2="808" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="803" text-anchor="middle" fill="#E07B39" font-size="10">_dispatch(action) → page.click/type/scroll…</text>
+      <line x1="645" y1="820" x2="375" y2="820" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="505" y="833" text-anchor="middle" fill="#888" font-size="10">"ok" | "error: …"</text>
+
+      <line x1="500" y1="847" x2="375" y2="847" stroke="#9B59B6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="437" y="842" text-anchor="middle" fill="#9B59B6" font-size="10">CDP: XHR responses captured (side channel)</text>
+
+      <rect x="270" y="858" width="330" height="30" rx="4" fill="none" stroke="#aaa" stroke-dasharray="4,3"/>
+      <text x="435" y="869" text-anchor="middle" fill="#888" font-size="10">[action.type == done  OR  turn cap reached]</text>
+      <text x="435" y="883" text-anchor="middle" fill="#5BAD72" font-size="10">→ DriverResult(success, note, steps)</text>
+
+      <!-- Layer 3 vision -->
+      <rect x="32" y="898" width="1036" height="16" rx="2" fill="#fef9e7"/>
+      <text x="550" y="910" text-anchor="middle" fill="#888" font-size="10" font-style="italic">Layer 3 — SetOfMarksDriver (vision, only if a11y failed)</text>
+
+      <line x1="365" y1="926" x2="645" y2="926" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="505" y="921" text-anchor="middle" fill="#E07B39" font-size="10">page.screenshot()  annotate(png, elements, dpr)</text>
+      <line x1="645" y1="938" x2="375" y2="938" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="505" y="952" text-anchor="middle" fill="#888" font-size="10">marked PNG bytes</text>
+
+      <line x1="365" y1="966" x2="790" y2="966" stroke="#E07B39" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="577" y="961" text-anchor="middle" fill="#E07B39" font-size="10">POST /v1/vision  image=data:url  schema=ACTION_SCHEMA</text>
+      <line x1="790" y1="978" x2="935" y2="978" stroke="#2980B9" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+      <text x="867" y="973" text-anchor="middle" fill="#2980B9" font-size="10">routes to vision provider</text>
+      <line x1="935" y1="990" x2="810" y2="990" stroke="#16A085" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="867" y="1004" text-anchor="middle" fill="#16A085" font-size="10">parsed action dict</text>
+      <line x1="790" y1="1016" x2="375" y2="1016" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="577" y="1011" text-anchor="middle" fill="#2980B9" font-size="10">action → _dispatch → Playwright</text>
+
+      <!-- SECTION: RESULT -->
+      <rect x="30" y="1035" width="1040" height="20" rx="3" fill="#f0fff4"/>
+      <text x="550" y="1049" text-anchor="middle" fill="#555" font-size="11" font-weight="600">RESULT, TRACE &amp; COST AUDIT</text>
+
+      <line x1="365" y1="1070" x2="210" y2="1070" stroke="#E07B39" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="287" y="1065" text-anchor="middle" fill="#E07B39" font-size="10">AgentResult(success, BrowserOutput, error_code)</text>
+
+      <rect x="140" y="1082" width="500" height="26" rx="4" fill="#f5fff8" stroke="#5BAD72" stroke-width="1"/>
+      <text x="390" y="1093" text-anchor="middle" fill="#5BAD72" font-size="10">graph.extend_from(): splice dynamic successors,</text>
+      <text x="390" y="1104" text-anchor="middle" fill="#5BAD72" font-size="10">internal_successors, critic auto-insert</text>
+
+      <line x1="220" y1="1122" x2="790" y2="1122" stroke="#5BAD72" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="505" y="1117" text-anchor="middle" fill="#5BAD72" font-size="10">GET /v1/cost/by_agent?session=…</text>
+      <line x1="790" y1="1135" x2="230" y2="1135" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="505" y="1149" text-anchor="middle" fill="#2980B9" font-size="10">{agent, provider, in_tok, out_tok, dollars}</text>
+
+      <rect x="140" y="1160" width="500" height="26" rx="4" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+      <text x="390" y="1171" text-anchor="middle" fill="#555" font-size="10">write execution_trace.json  planner_dag.json</text>
+      <text x="390" y="1182" text-anchor="middle" fill="#555" font-size="10">cost_audit.json  (surf/ root outputs)</text>
+
+      <line x1="220" y1="1200" x2="790" y2="1200" stroke="#5BAD72" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+      <text x="505" y="1195" text-anchor="middle" fill="#5BAD72" font-size="10">POST /v1/chat  agent=formatter</text>
+      <line x1="790" y1="1213" x2="230" y2="1213" stroke="#2980B9" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-green)"/>
+      <text x="505" y="1227" text-anchor="middle" fill="#2980B9" font-size="10">final_answer string</text>
+
+      <line x1="220" y1="1245" x2="90" y2="1245" stroke="#5BAD72" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-blue)"/>
+      <text x="155" y="1240" text-anchor="middle" fill="#5BAD72" font-size="10">final answer</text>
+
+      <!-- Legend inside SVG -->
+      <rect x="30" y="1268" width="1040" height="95" rx="6" fill="#f8f8f8" stroke="#ddd"/>
+      <text x="55" y="1287" fill="#555" font-size="11" font-weight="600">Legend</text>
+      <line x1="55" y1="1305" x2="100" y2="1305" stroke="#555" stroke-width="1.5" marker-end="url(#arr-grey)"/>
+      <text x="110" y="1309" fill="#555" font-size="10">synchronous call</text>
+      <line x1="190" y1="1305" x2="235" y2="1305" stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-grey)"/>
+      <text x="245" y="1309" fill="#555" font-size="10">return / response</text>
+      <rect x="340" y="1296" width="10" height="10" fill="#9B59B6"/>
+      <text x="358" y="1306" fill="#9B59B6" font-size="10">CDP (NEW): Chrome DevTools Protocol via Playwright cdp_session</text>
+      <text x="358" y="1320" fill="#888" font-size="10">Network.enable → XHR tap  |  Accessibility.getFullAXTree → shadow DOM  |  DOM.getDocument → deep introspection</text>
+      <text x="55" y="1350" fill="#888" font-size="10">L1=HTTP extract  L2a=det. selectors  L2b=A11y(text)  L2c*=CDP-AX (new)  L3=SetOfMarks(vision)   *new in assignment</text>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arr-blue"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2980B9"/></marker>
+        <marker id="arr-green"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5BAD72"/></marker>
+        <marker id="arr-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#E07B39"/></marker>
+        <marker id="arr-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9B59B6"/></marker>
+        <marker id="arr-red"    markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#C0392B"/></marker>
+        <marker id="arr-teal"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#16A085"/></marker>
+        <marker id="arr-dblue"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2980B9"/></marker>
+        <marker id="arr-grey"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#555"/></marker>
+      </defs>
+    </svg>
+
+    <div class="legend-bar">
+      <div class="legend-item"><div class="dot" style="background:#4F81C7"></div> User / run.py</div>
+      <div class="legend-item"><div class="dot" style="background:#5BAD72"></div> Executor (flow.py)</div>
+      <div class="legend-item"><div class="dot" style="background:#E07B39"></div> Browser Skill</div>
+      <div class="legend-item"><div class="dot" style="background:#9B59B6"></div> CDP Session (NEW)</div>
+      <div class="legend-item"><div class="dot" style="background:#C0392B"></div> Playwright / Chromium</div>
+      <div class="legend-item"><div class="dot" style="background:#2980B9"></div> LLM Gateway V9</div>
+      <div class="legend-item"><div class="dot" style="background:#16A085"></div> LLM Provider</div>
+    </div>
+  </div>
+</body>
+</html>
