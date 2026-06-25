@@ -848,6 +848,59 @@ async def help_page():
     return FileResponse(str(ROOT / "static" / "help.html"))
 
 
+@app.post("/v1/chat/completions")
+async def openai_compat(req: dict):
+    """OpenAI-compatible shim so litellm-backed clients (e.g. trycua ComputerAgent)
+    can route through this gateway without a cloud API key.
+
+    Maps OpenAI request → internal ChatRequest → OpenAI response.
+    Vision content (image_url blocks) passes through unchanged; the gateway's
+    multimodal routing picks a vision-capable provider automatically.
+
+    Set in the caller's environment:
+        OPENAI_API_BASE=http://localhost:8109
+        OPENAI_API_KEY=local          # any non-empty string
+        S9_CUA_MODEL=openai/gateway   # litellm prefix that hits this shim
+    """
+    import uuid as _uuid
+    from fastapi import Request as _Req
+
+    inner = ChatRequest(
+        messages=req.get("messages") or [],
+        system=req.get("system"),
+        model=req.get("model"),
+        max_tokens=req.get("max_tokens") or req.get("max_completion_tokens") or 4096,
+        temperature=req.get("temperature", 0.7),
+        tools=req.get("tools"),
+    )
+    result = await chat(inner)
+
+    # Unwrap ChatResponse dict into OpenAI shape.
+    text = result.get("text", "")
+    tool_calls_raw = result.get("tool_calls") or []
+    choice_msg: dict = {"role": "assistant", "content": text}
+    if tool_calls_raw:
+        choice_msg["tool_calls"] = [
+            {
+                "id": tc.get("id") or f"call_{i}",
+                "type": "function",
+                "function": {"name": tc.get("name", ""), "arguments": json.dumps(tc.get("input") or {})},
+            }
+            for i, tc in enumerate(tool_calls_raw)
+        ]
+    return {
+        "id": f"chatcmpl-{_uuid.uuid4().hex[:12]}",
+        "object": "chat.completion",
+        "model": result.get("model", inner.model or "gateway"),
+        "choices": [{"index": 0, "message": choice_msg, "finish_reason": result.get("stop_reason") or "stop"}],
+        "usage": {
+            "prompt_tokens": result.get("input_tokens") or 0,
+            "completion_tokens": result.get("output_tokens") or 0,
+            "total_tokens": (result.get("input_tokens") or 0) + (result.get("output_tokens") or 0),
+        },
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=PORT, reload=False)

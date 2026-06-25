@@ -166,18 +166,21 @@ class ComputerOutput(BaseModel):
     """Session 9: typed payload the Computer skill writes into AgentResult.output.
 
     The desktop analogue of BrowserOutput. `layer_used` is the cascade layer the
-    skill actually ran (hotkey → ax / electron → vision). Downstream skills read
-    `result_text` through the normal output pipe (e.g. a Calculator result that
-    a second node pastes into Notepad); replay and the Planner's failure routing
-    care about `layer_used`. `steps` is the (action, outcome) audit trail.
+    skill actually ran (hotkey → ax / electron → vision, or the trycua `cua`
+    backend). Downstream skills read `result_text` through the normal output pipe
+    (e.g. a Calculator result that a second node pastes into Notepad); replay and
+    the Planner's failure routing care about `layer_used`. `steps` is the
+    (action, outcome) audit trail. `trajectory_dir` is set on `cua` runs and
+    points at the recorded, replayable trajectory (the submission evidence).
     """
 
     app: str
     goal: str
-    layer_used: Literal["hotkey", "ax", "electron", "vision"]
+    layer_used: Literal["hotkey", "ax", "electron", "vision", "cua"]
     turns: int = 0
     result_text: str | None = None
     steps: list[dict] = Field(default_factory=list)
+    trajectory_dir: str | None = None
 
 
 class NodeState(BaseModel):

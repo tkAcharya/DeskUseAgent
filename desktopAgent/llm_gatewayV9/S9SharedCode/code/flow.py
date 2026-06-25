@@ -29,6 +29,34 @@ from recovery import handle_critic_verdict, plan_recovery
 from schemas import AgentResult, NodeState
 from skills import SkillRegistry, run_skill
 
+
+def _load_env_file() -> None:
+    """Load this directory's .env into os.environ so orchestrator config —
+    S9_COMPUTER_CUA (route the computer node through cua + record), plus
+    ANTHROPIC_API_KEY / CUA_* which the cua subprocess inherits — applies without
+    per-shell exports. A real shell-exported var always wins (setdefault). Tiny
+    inline parser so it works whether or not python-dotenv is installed."""
+    import os
+    from pathlib import Path
+
+    path = Path(__file__).parent / ".env"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, val)
+
+
+_load_env_file()
+
 MAX_NODES = 60  # hard cap so a Planner loop cannot grow forever
 
 

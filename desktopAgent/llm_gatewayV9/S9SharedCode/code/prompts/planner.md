@@ -41,6 +41,20 @@ Available skills:
                      across multiple sources. Do NOT use when the
                      answer lives in one specific site's interactive
                      listing — that is what Browser exists for.
+  computer           drive a NATIVE DESKTOP APP on this machine through a
+                     layered cascade (hotkey → AX tree / Electron CDP →
+                     vision). Use when the user asks to operate a desktop
+                     application rather than a web page: arithmetic in
+                     Calculator, editing in Notepad, running a command in
+                     VS Code, etc. metadata MUST set: app (str — e.g.
+                     "calculator", "notepad", "code", or an .exe path) and
+                     goal (str — what to accomplish, e.g. "23*334"). One
+                     app per node; for a multi-app workflow emit one
+                     computer node per app and wire the first node's result
+                     into the next via inputs ("n:<label>"). Do NOT list
+                     USER_QUERY on a computer node — it is scoped by
+                     app + goal, the same way a browser node is scoped by
+                     url + goal.
 
 ALWAYS insert a `distiller` node between Browser and Formatter when
 the user wants structured fields per item (a list of model_name +
@@ -144,6 +158,30 @@ there is nothing to fan out over):
    {"skill":"researcher","inputs":["USER_QUERY"],
     "metadata":{"label":"r1","question":"..."}},
    {"skill":"formatter","inputs":["USER_QUERY","n:r1"],
+    "metadata":{"label":"out"}}]}
+
+Example — desktop app control ("open the calculator app and compute
+23*334"). The computer node is scoped by app + goal and does NOT take
+USER_QUERY; the formatter reports its result_text:
+{"rationale": "Drive the Calculator app, then report the result.",
+ "nodes": [
+   {"skill":"computer","inputs":[],
+    "metadata":{"label":"calc","app":"calculator","goal":"23*334"}},
+   {"skill":"formatter","inputs":["USER_QUERY","n:calc"],
+    "metadata":{"label":"out"}}]}
+
+Example — multi-app desktop workflow ("compute 23*334 in the Calculator
+then type the result into Notepad"). Emit ONE computer node per app and
+wire the first node into the second by listing it in `inputs`; the
+dispatcher threads the upstream node's result_text into the second node
+automatically (the second goal can just say "type the result"):
+{"rationale": "Compute in Calculator, then type the result into Notepad.",
+ "nodes": [
+   {"skill":"computer","inputs":[],
+    "metadata":{"label":"calc","app":"calculator","goal":"23*334"}},
+   {"skill":"computer","inputs":["n:calc"],
+    "metadata":{"label":"note","app":"notepad","goal":"type the calculator result into the document"}},
+   {"skill":"formatter","inputs":["USER_QUERY","n:note"],
     "metadata":{"label":"out"}}]}
 
 Example — fan-out over N items ("populations of London, Paris,

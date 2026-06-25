@@ -118,6 +118,12 @@ ErrorCode = Literal[
     "interaction_failed",    # could not complete the goal within turn cap
     "timeout",               # wall-clock cap hit
     "vlm_unavailable",       # all vision providers refused or 503'd
+    # Session 9 Computer skill. The desktop cascade fails differently from the
+    # browser: an app may never launch, a goal may exhaust its step cap, or a
+    # single layer (CDP attach, UIA access) may error and force escalation.
+    "app_not_found",         # target app could not be launched or attached
+    "goal_failed",           # goal not achieved within max_steps
+    "layer_error",           # a layer errored (CDP disconnect, UIA denied)
 ]
 
 
@@ -154,6 +160,27 @@ class BrowserOutput(BaseModel):
     content: str | None = None
     actions: list[dict] = Field(default_factory=list)
     final_url: str | None = None
+
+
+class ComputerOutput(BaseModel):
+    """Session 9: typed payload the Computer skill writes into AgentResult.output.
+
+    The desktop analogue of BrowserOutput. `layer_used` is the cascade layer the
+    skill actually ran (hotkey → ax / electron → vision, or the trycua `cua`
+    backend). Downstream skills read `result_text` through the normal output pipe
+    (e.g. a Calculator result that a second node pastes into Notepad); replay and
+    the Planner's failure routing care about `layer_used`. `steps` is the
+    (action, outcome) audit trail. `trajectory_dir` is set on `cua` runs and
+    points at the recorded, replayable trajectory (the submission evidence).
+    """
+
+    app: str
+    goal: str
+    layer_used: Literal["hotkey", "ax", "electron", "vision", "cua"]
+    turns: int = 0
+    result_text: str | None = None
+    steps: list[dict] = Field(default_factory=list)
+    trajectory_dir: str | None = None
 
 
 class NodeState(BaseModel):

@@ -133,6 +133,12 @@ class DriverResult:
     note: str
     result_text: Optional[str] = None
     steps: list[StepRecord] = field(default_factory=list)
+    # Set when a layer could not perceive/drive the app at all (launch failed,
+    # display unreadable, no recipe for the app) — distinct from a clean
+    # goal-miss. The cascade escalates to the next layer on layer_error, but
+    # reports goal_failed (no escalation) on a clean miss, since a clean miss
+    # means the layer had full perception and still could not reach the goal.
+    layer_error: bool = False
 
 
 # ─── app launching / window focus (shared) ───────────────────────────────────
@@ -259,7 +265,8 @@ class HotkeyDriver:
         if key in ("calculator", "calc"):
             return self._run_calculator()
         return DriverResult(
-            False, f"no hotkey recipe for app {self.app!r}", steps=self.steps
+            False, f"no hotkey recipe for app {self.app!r}", steps=self.steps,
+            layer_error=True,
         )
 
     def _record(self, turn: int, action: str, outcome: str) -> None:
@@ -273,14 +280,14 @@ class HotkeyDriver:
         if not expr:
             return DriverResult(
                 False, f"no arithmetic expression in goal: {self.config.goal!r}",
-                steps=self.steps,
+                steps=self.steps, layer_error=True,
             )
 
         try:
             win = launch_and_focus("calculator", timeout_s=self.config.launch_timeout_s)
         except AppNotFound as e:
             self._record(1, "launch", f"error: {e}")
-            return DriverResult(False, str(e), steps=self.steps)
+            return DriverResult(False, str(e), steps=self.steps, layer_error=True)
         self._record(1, "launch", "ok")
 
         pause = self.config.pause_between_steps
@@ -298,7 +305,7 @@ class HotkeyDriver:
         if result is None:
             self._record(3, "read", "error: could not read display")
             return DriverResult(False, "could not read calculator display",
-                                steps=self.steps)
+                                steps=self.steps, layer_error=True)
         self._record(3, "read", f"display={result}")
         return DriverResult(True, f"{expr} = {result}", result_text=result,
                             steps=self.steps)

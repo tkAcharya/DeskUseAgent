@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from pathlib import Path
 
@@ -342,9 +343,16 @@ async def run_skill(skill: Skill, node_id: str, graph_nodes,
             metadata=metadata,
         )
         from computer.skill import ComputerSkill
+        # Route the whole agent run through the trycua `cua` backend (and record a
+        # replayable trajectory) when S9_COMPUTER_CUA is truthy. Off by default:
+        # the hand-rolled cascade (hotkey → ax → …) is unchanged.
+        cua_mode = os.environ.get("S9_COMPUTER_CUA", "").strip().lower() in (
+            "1", "true", "yes", "on")
         sk = ComputerSkill(
             artifacts_root=str(ROOT / "state" / "sessions" / session_id / "computer"),
             session=session_id,
+            cua_mode=cua_mode,
+            cua_model=os.environ.get("S9_CUA_MODEL") or None,
         )
         result = await sk.run(node_spec)
         if not result.elapsed_s:

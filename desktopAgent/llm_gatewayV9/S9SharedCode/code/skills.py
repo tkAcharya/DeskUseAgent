@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from pathlib import Path
 
@@ -310,6 +311,48 @@ async def run_skill(skill: Skill, node_id: str, graph_nodes,
         sk = BrowserSkill(
             artifacts_root=str(ROOT / "state" / "sessions" / session_id / "browser"),
             session=session_id,
+        )
+        result = await sk.run(node_spec)
+        if not result.elapsed_s:
+            result.elapsed_s = time.time() - started
+        return result, rendered
+
+    if skill.name == "computer":
+        # Desktop analogue of the browser branch. The Computer skill owns its
+        # own cascade (hotkey → ax / electron → vision) and never touches the
+        # LLM tool/text channel, so we bypass render_prompt and the gateway-chat
+        # dispatch and hand off to ComputerSkill.run(NodeSpec).
+        node_dict = graph_nodes[node_id]
+        # Task F: thread an upstream node's result_text into metadata so a
+        # second computer node (e.g. Notepad) can type the value the first node
+        # (e.g. Calculator) produced. The skill bypasses render_prompt, so the
+        # resolved INPUTS block never reaches it — we hand the value over
+        # explicitly here. An explicit metadata.upstream_text always wins.
+        metadata = dict(node_dict.get("metadata") or {})
+        if "upstream_text" not in metadata:
+            for r in resolved:
+                if r.get("kind") == "upstream" and isinstance(r.get("output"), dict):
+                    up = r["output"]
+                    val = up.get("result_text") or up.get("content")
+                    if val:
+                        metadata["upstream_text"] = val
+                        break
+        node_spec = NodeSpec(
+            skill="computer",
+            inputs=node_dict.get("inputs") or [],
+            metadata=metadata,
+        )
+        from computer.skill import ComputerSkill
+        # Route the whole agent run through the trycua `cua` backend (and record a
+        # replayable trajectory) when S9_COMPUTER_CUA is truthy. Off by default:
+        # the hand-rolled cascade (hotkey → ax → …) is unchanged.
+        cua_mode = os.environ.get("S9_COMPUTER_CUA", "").strip().lower() in (
+            "1", "true", "yes", "on")
+        sk = ComputerSkill(
+            artifacts_root=str(ROOT / "state" / "sessions" / session_id / "computer"),
+            session=session_id,
+            cua_mode=cua_mode,
+            cua_model=os.environ.get("S9_CUA_MODEL") or None,
         )
         result = await sk.run(node_spec)
         if not result.elapsed_s:

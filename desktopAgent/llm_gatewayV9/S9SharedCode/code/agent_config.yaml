@@ -99,3 +99,21 @@ browser:
     chosen layer surfaced as output.path. Use when Researcher's
     fetch_url is insufficient: JavaScript-rendered content, interactive
     widgets, multi-page workflows.
+
+computer:
+  prompt: prompts/computer.md
+  # Like the Browser skill, the Computer skill does not go through the standard
+  # LLM-call dispatch. It owns its own cascade (hotkey → AX tree / Electron CDP
+  # → vision SoM) and routes each layer's gateway call internally. temperature
+  # / max_tokens are kept here for registry uniformity but the dispatcher
+  # ignores them.
+  temperature: 0.0
+  max_tokens: 1024
+  description: |
+    Drives Windows desktop applications through a three-layer cascade
+    (hotkey → AX tree / Electron CDP → vision SoM). Inputs in metadata:
+    app (required) and goal (required). Returns ComputerOutput with the
+    chosen layer surfaced as output.layer_used, plus result_text and steps.
+    Use for any task that requires controlling a native desktop application:
+    arithmetic in Calculator, editing in Notepad, commands in VS Code, or
+    multi-step desktop workflows a web fetch cannot accomplish.
